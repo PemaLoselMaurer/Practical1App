@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useContext } from "react";
 import AboutScreen from "../Screens/AboutScreen";
 import HomeScreen from "../Screens/HomeScreen";
-import { ThemeContext } from "../context/ThemeContext";
+import { ThemeContext } from "../theme/ThemeContext";
 
 const Tab = createBottomTabNavigator();
 

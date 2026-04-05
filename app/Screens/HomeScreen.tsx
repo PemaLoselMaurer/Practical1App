@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ThemeContext } from "../context/ThemeContext";
+import { ThemeContext } from "../theme/ThemeContext";
 
 const HOME_TASKS = [
   { id: "1", title: "Name", value: "Pema Losel Maurer" },
