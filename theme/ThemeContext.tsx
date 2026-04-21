@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useMemo, useState } from "react";
+import * as SystemUI from "expo-system-ui";
+import { createContext, ReactNode, useEffect, useMemo, useState } from "react";
 
 export type ThemeColors = {
   background: string;
@@ -59,14 +60,21 @@ type ThemeProviderProps = {
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  const activeColors = isDarkTheme ? darkColors : lightColors;
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(activeColors.background).catch(() => {
+      // Ignore platform-specific failures (e.g. unsupported web environment).
+    });
+  }, [activeColors.background]);
 
   const value = useMemo(
     () => ({
       isDarkTheme,
-      colors: isDarkTheme ? darkColors : lightColors,
+      colors: activeColors,
       toggleTheme: () => setIsDarkTheme((previous) => !previous),
     }),
-    [isDarkTheme],
+    [activeColors, isDarkTheme],
   );
 
   return (

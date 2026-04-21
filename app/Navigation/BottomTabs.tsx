@@ -1,9 +1,9 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useContext } from "react";
+import { ThemeContext } from "../../theme/ThemeContext";
 import AboutScreen from "../Screens/AboutScreen";
 import HomeScreen from "../Screens/HomeScreen";
-import { ThemeContext } from "../theme/ThemeContext";
 
 const Tab = createBottomTabNavigator();
 

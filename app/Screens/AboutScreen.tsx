@@ -1,13 +1,14 @@
 import { useContext } from "react";
 import {
-  FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { ThemeContext } from "../theme/ThemeContext";
+
+import { ThemeContext } from "../../theme/ThemeContext";
 
 const ABOUT_ITEMS = [
   { id: "1", title: "Username", value: "Pema Losel Maurer" },
@@ -17,102 +18,149 @@ const ABOUT_ITEMS = [
 
 export default function AboutScreen() {
   const themeContext = useContext(ThemeContext);
+  const { width } = useWindowDimensions();
 
   if (!themeContext) {
     return null;
   }
 
   const { isDarkTheme, colors, toggleTheme } = themeContext;
+  const isTablet = width >= 600;
+  const isDesktop = width >= 900;
+  const contentMaxWidth = isDesktop ? 980 : isTablet ? 760 : 560;
+  const horizontalPadding = isTablet ? 24 : 16;
+  const cardPadding = isTablet ? 20 : 14;
+  const titleSize = isTablet ? 32 : 26;
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
-      edges={["top"]}
-    >
-      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScrollView
+        style={[styles.scrollView, { backgroundColor: colors.background }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingHorizontal: horizontalPadding },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
         <View
           style={[
-            styles.heroCard,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            styles.screen,
+            { backgroundColor: colors.background, maxWidth: contentMaxWidth },
           ]}
         >
-          <Text style={[styles.eyebrow, { color: colors.text }]}>About</Text>
-          <Text style={[styles.title, { color: colors.title }]}>Who I am</Text>
-          <Text style={[styles.body, { color: colors.text }]}>
-            A short summary of profile information and personal background.
-          </Text>
-        </View>
+          <View
+            style={[
+              styles.heroCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+                padding: cardPadding,
+              },
+            ]}
+          >
+            <Text style={[styles.eyebrow, { color: colors.text }]}>About</Text>
+            <Text
+              style={[
+                styles.title,
+                { color: colors.title, fontSize: titleSize },
+              ]}
+            >
+              Who I am
+            </Text>
+            <Text style={[styles.body, { color: colors.text }]}>
+              A short summary of profile information and personal background.
+            </Text>
+          </View>
 
-        <View
-          style={[
-            styles.detailsCard,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <FlatList
-            data={ABOUT_ITEMS}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View
-                style={[styles.listItem, { backgroundColor: colors.listItem }]}
-              >
-                <Text style={[styles.listTitle, { color: colors.text }]}>
-                  {item.title}
-                </Text>
-                <Text style={[styles.listValue, { color: colors.title }]}>
-                  {item.value}
-                </Text>
-              </View>
-            )}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
-            ListHeaderComponent={
+          <View
+            style={[styles.sectionsRow, isDesktop && styles.sectionsRowDesktop]}
+          >
+            <View
+              style={[
+                styles.detailsCard,
+                isDesktop && styles.halfCard,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                  padding: cardPadding,
+                },
+              ]}
+            >
               <Text style={[styles.listHeader, { color: colors.title }]}>
                 Profile Details
               </Text>
-            }
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
+              <View style={styles.listContent}>
+                {ABOUT_ITEMS.map((item, index) => (
+                  <View
+                    key={item.id}
+                    style={[
+                      styles.listItem,
+                      { backgroundColor: colors.listItem },
+                      index > 0 && styles.listItemSpacing,
+                    ]}
+                  >
+                    <Text style={[styles.listTitle, { color: colors.text }]}>
+                      {item.title}
+                    </Text>
+                    <Text style={[styles.listValue, { color: colors.title }]}>
+                      {item.value}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
 
-        <View
-          style={[
-            styles.actionCard,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <Text style={[styles.actionTitle, { color: colors.title }]}>
-            Theme Switcher
-          </Text>
-          <Text style={[styles.actionBody, { color: colors.text }]}>
-            Choose a theme.
-          </Text>
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: colors.button }]}
-            onPress={toggleTheme}
-          >
-            <Text style={[styles.buttonText, { color: colors.buttonText }]}>
-              Switch to {isDarkTheme ? "Light" : "Dark"} Theme
-            </Text>
-          </TouchableOpacity>
+            <View
+              style={[
+                styles.actionCard,
+                isDesktop && styles.halfCard,
+                isDesktop && styles.actionCardDesktop,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                  padding: cardPadding,
+                },
+              ]}
+            >
+              <Text style={[styles.actionTitle, { color: colors.title }]}>
+                Theme Switcher
+              </Text>
+              <Text style={[styles.actionBody, { color: colors.text }]}>
+                Choose a theme.
+              </Text>
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: colors.button }]}
+                onPress={toggleTheme}
+              >
+                <Text style={[styles.buttonText, { color: colors.buttonText }]}>
+                  Switch to {isDarkTheme ? "Light" : "Dark"} Theme
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
-      </View>
-    </SafeAreaView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
-    backgroundColor: "#F9FAFB",
   },
-  screen: {
+  scrollView: {
     flex: 1,
     width: "100%",
+  },
+  scrollContent: {
+    width: "100%",
+    alignItems: "center",
+    paddingBottom: 24,
+  },
+  screen: {
+    width: "100%",
     backgroundColor: "#F9FAFB",
-    paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 20,
   },
   heroCard: {
     width: "100%",
@@ -123,7 +171,6 @@ const styles = StyleSheet.create({
     borderColor: "#E5E7EB",
   },
   detailsCard: {
-    flex: 1,
     width: "100%",
     borderRadius: 16,
     marginTop: 12,
@@ -140,6 +187,20 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#E5E7EB",
+  },
+  sectionsRow: {
+    width: "100%",
+  },
+  sectionsRowDesktop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  halfCard: {
+    width: "48.8%",
+  },
+  actionCardDesktop: {
+    marginTop: 0,
   },
   eyebrow: {
     fontSize: 12,
@@ -186,8 +247,8 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     marginTop: 3,
   },
-  separator: {
-    height: 8,
+  listItemSpacing: {
+    marginTop: 8,
   },
   actionTitle: {
     fontSize: 16,
